@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuraMotion AI — Video, Image & Voice Studio</title>
+<script src="https://gumroad.com"></script>
+<style>
+  :root {
+    --bg: #070b14; --panel: #111827; --border: #1f2937;
+    --accent: #6366f1; --accent-2: #ec4899; --emerald: #10b981; --text: #f8fafc; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', Tahoma, system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.5; }
+  .navbar { background: rgba(11, 17, 32, 0.95); border-bottom: 1px solid var(--border); padding: 14px 24px; position: sticky; top: 0; z-index: 100; }
+  .nav-inner { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .brand { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .brand span { background: linear-gradient(135deg, #818cf8, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .nav-menu { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .nav-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .nav-btn.active, .nav-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+  .lang-btn { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.25); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px; }
+  .license-bar { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .lic-group { display: flex; gap: 8px; flex: 1; min-width: 240px; max-width: 420px; }
+  .lic-group input { background: #0f172a; border: 1px solid #334155; color: white; padding: 8px 12px; border-radius: 8px; flex: 1; font-size: 13px; }
+  .btn-sm { background: var(--emerald); color: white; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
+  .studio-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; }
+  @media (max-width: 840px) { .studio-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 13px; color: #e2e8f0; }
+  .drop-zone { border: 1.5px dashed #334155; border-radius: 10px; padding: 12px; background: #0f172a; }
+  input[type="file"], input[type="number"], input[type="text"], select, textarea { width: 100%; background: #0f172a; border: 1px solid #334155; color: white; border-radius: 10px; padding: 10px; font-family: inherit; font-size: 13.5px; }
+  textarea { min-height: 75px; resize: vertical; }
+  .preview-img { max-width: 100%; max-height: 140px; border-radius: 8px; margin-top: 10px; display: none; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .tab-btn { flex: 1; background: #1f2937; color: var(--muted); border: 1px solid #334155; padding: 9px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 12px; }
+  .tab-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .action-row { display: flex; gap: 10px; margin-top: 10px; }
+  .btn-gen { flex: 1; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: white; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .btn-gen:disabled { background: #334155; }
+  .btn-reset { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 14px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+  .output-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 410px; background: #090d16; border-radius: 14px; border: 1px solid var(--border); padding: 16px; text-align: center; }
+  video, .out-img { width: 100%; max-height: 400px; border-radius: 12px; display: none; object-fit: contain; background: black; }
+  .btn-dl { display: none; margin-top: 12px; background: var(--emerald); color: white; text-decoration: none; padding: 11px 22px; border-radius: 10px; font-weight: bold; font-size: 13.5px; cursor: pointer; border: none; }
+  .loader { display: none; color: #a5b4fc; font-weight: bold; }
+  .pricing-sec { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--border); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; margin-top: 28px; }
+  .p-card { background: var(--panel); border: 1.5px solid var(--border); border-radius: 18px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
+  .p-card.pro { border-color: var(--accent); box-shadow: 0 10px 30px rgba(99, 102, 241, 0.18); }
+  .price { font-size: 36px; font-weight: 800; margin: 10px 0; }
+  .p-list { list-style: none; padding: 0; margin: 14px 0 22px; font-size: 13.5px; color: #cbd5e1; }
+  .p-list li { margin-bottom: 9px; }
+</style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand">✨ <span>AuraMotion AI</span></div>
+      <div class="nav-menu">
+        <button class="nav-btn active" id="nav_video" onclick="switchWorkspace('video')">🎬 Video Studio</button>
+        <button class="nav-btn" id="nav_image" onclick="switchWorkspace('image')">🖼️ Image Editor</button>
+        <button class="nav-btn" id="nav_audio" onclick="switchWorkspace('audio')">🎙️ Voice & Audio</button>
+        <a href="#pricing" class="nav-btn" style="text-decoration:none;" id="nav_plans">💎 Pro Plans</a>
+        <button class="lang-btn" onclick="toggleLang()" id="langBtn">العربية</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="license-bar">
+      <span id="planStatus" style="font-weight:700; font-size:13.5px; color:#60a5fa;">🎁 Free Trial Mode (2 Free Videos up to 15s)</span>
+      <div class="lic-group">
+        <input type="text" id="licenseInput" placeholder="Enter Gumroad Pro License Key...">
+        <button class="btn-sm" onclick="verifyLicense()" id="btn_act">Activate</button>
+      </div>
+    </div>
+
+    <div id="ws_video" class="studio-grid">
+      <div class="card">
+        <div class="field">
+          <label id="lbl_v1">1. Select One or Multiple Images:</label>
+          <div class="drop-zone">
+            <input type="file" id="imageInput" accept="image/*" multiple onchange="previewMultiImg()">
+            <small id="multiCount" style="color:#6ee7b7; display:block; margin-top:6px;"></small>
+            <img id="imgPreview" class="preview-img">
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="lbl_v2">2. Animation & Effects Engine:</label>
+          <select id="engineSelect" onchange="toggleEngineOptions()">
+            <option value="local">⚡ Fast Local Engine (Unlimited Free + Camera & Visual FX)</option>
+            <option value="ai_character">🤖 AI Character Engine (Pro — 3D, Cartoon, Jumping, Gestures)</option>
+          </select>
+        </div>
+
+        <div id="local_opts">
+          <div class="row-2">
+            <div class="field">
+              <label>Camera Motion:</label>
+              <select id="motionSelect">
+                <option value="zoom_in">🎥 Smooth Zoom In</option>
+                <option value="zoom_out">🔭 Cinematic Zoom Out</option>
+                <option value="pan_right">↔️ Horizontal Pan</option>
+                <option value="pulse_bounce">💓 Energetic Pulse / Bounce</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Visual Style Filter:</label>
+              <select id="fxSelect">
+                <option value="none">✨ Natural Original</option>
+                <option value="cartoon_fx">🎨 Cartoon Edge Style</option>
+                <option value="cinematic_warm">🌅 Cinematic Warm Glow</option>
+                <option value="bw_classic">🎞️ Classic Black & White</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="ai_opts" style="display:none; background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; margin-bottom:14px;">
+          <div class="row-2">
+            <div class="field">
+              <label>Video Style:</label>
+              <select id="aiStyleSelect">
+                <option value="realistic">🎬 Photorealistic</option>
+                <option value="3d">🧸 3D Pixar / Disney Style</option>
+                <option value="cartoon">🎨 2D Cartoon Animation</option>
+                <option value="anime">⛩️ Japanese Anime</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Character Action:</label>
+              <select id="aiActionSelect">
+                <option value="talking_expressive">🗣️ Expressive Talking & Hand Gestures</option>
+                <option value="jumping">🤸 Energetic Jumping & Body Motion</option>
+                <option value="walking_scene">🚶 Confident Walking & Wind FX</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Custom Scene Prompt (Optional):</label>
+            <input type="text" id="aiPromptInput" placeholder="e.g., smiling, waving hand, glowing particles...">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label id="lbl_dur">3. Video Duration:</label>
+            <select id="durSelect">
+              <option value="auto">⚡ Auto (Match Audio Length)</option>
+              <option value="5">⏱️ 5 Seconds (Free)</option>
+              <option value="15">📱 15 Seconds (Free)</option>
+              <option value="30">🎬 30 Seconds (Pro)</option>
+              <option value="60">⏳ 1 Minute (Pro)</option>
+              <option value="180">📽️ 3 Minutes (Pro)</option>
+              <option value="300">🎞️ 5 Minutes Max (Pro)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="lbl_res">4. Aspect Ratio:</label>
+            <select id="resSelect">
+              <option value="16:9_hd">📺 YouTube Landscape (16:9)</option>
+              <option value="9:16_hd">📱 TikTok / Reels Vertical (9:16)</option>
+              <option value="1:1_hd">🟦 Instagram Square (1:1)</option>
+            </select>
+          </div>
+        </div>
+
+        <label id="lbl_aud">5. Voiceover & Audio:</label>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tab_tts" onclick="switchAudioMode('tts')">🗣️ AI Voice (Free)</button>
+          <button type="button" class="tab-btn" id="tab_clone" onclick="switchAudioMode('clone')">🧬 Voice Clone</button>
+          <button type="button" class="tab-btn" id="tab_file" onclick="switchAudioMode('file')">📁 Upload Audio</button>
+        </div>
+
+        <div id="box_tts">
+          <div class="field">
+            <select id="voiceSelect">
+              <option value="en-US-AndrewNeural">🇺🇸 Andrew — Deep Male (English)</option>
+              <option value="en-US-AvaNeural">🇺🇸 Ava — Natural Female (English)</option>
+              <option value="ar-EG-ShakirNeural">🇪🇬 Shakir — Male (Egyptian Arabic)</option>
+              <option value="ar-EG-SalmaNeural">🇪🇬 Salma — Female (Egyptian Arabic)</option>
+              <option value="ar-SA-HamedNeural">🇸🇦 Hamed — Male (Gulf Arabic)</option>
+            </select>
+          </div>
+          <div class="field"><textarea id="ttsText" placeholder="Enter script to speak in video..."></textarea></div>
+        </div>
+
+        <div id="box_clone" style="display:none;">
+          <div class="field"><input type="file" id="refVoiceInput" accept="audio/*"></div>
+          <div class="field"><textarea id="cloneText" placeholder="Write English text to speak in cloned voice..."></textarea></div>
+        </div>
+
+        <div id="box_file" style="display:none;">
+          <div class="field"><input type="file" id="audioInput" accept="audio/*"></div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn-gen" id="genBtn" onclick="generateVideo()">🎬 Generate Video Now</button>
+          <button class="btn-reset" onclick="resetVideoForm()" title="Reset">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>Video Preview & Export:</label>
+        <div class="output-box">
+          <div id="vidPlaceholder" style="color: var(--muted);"><div style="font-size:42px;">🎥</div><p>Your generated video will appear here.</p></div>
+          <div class="loader" id="vidLoader">⏳ Rendering video & audio...</div>
+          <video id="resultVideo" controls autoplay loop></video>
+          <a id="vidDownload" class="btn-dl" download="AuraMotion_Video.mp4">📥 Download MP4</a>
+        </div>
+      </div>
+    </div>
+    <div id="ws_image" class="studio-grid" style="display:none;">
+      <div class="card">
+        <div class="field">
+          <label>1. Upload Image to Edit:</label>
+          <div class="drop-zone">
+            <input type="file" id="editImgInput" accept="image/*" onchange="previewSingle('editImgInput', 'editImgPreview')">
+            <img id="editImgPreview" class="preview-img">
+          </div>
+        </div>
+        <div class="field">
+          <label>2. Aspect Ratio Crop:</label>
+          <select id="cropSelect">
+            <option value="original">📐 Keep Original Ratio</option>
+            <option value="1:1">🟦 Square (1:1)</option>
+            <option value="16:9">📺 Widescreen (16:9)</option>
+            <option value="9:16">📱 Vertical Story (9:16)</option>
+            <option value="4:5">🖼️ Portrait Post (4:5)</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>3. Width (px):</label><input type="number" id="customW" placeholder="1080"></div>
+          <div class="field"><label>Height (px):</label><input type="number" id="customH" placeholder="1080"></div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>4. Convert Format To:</label>
+            <select id="fmtSelect">
+              <option value="png">PNG (Lossless + Transparency)</option>
+              <option value="jpg">JPG (Web Optimized)</option>
+              <option value="webp">WEBP (Next-Gen Fast Web)</option>
+              <option value="ico">ICO (Favicon 256x256)</option>
+              <option value="bmp">BMP (Raw Bitmap)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Compression Quality:</label>
+            <select id="qualSelect">
+              <option value="95">95% High</option>
+              <option value="85" selected>85% Balanced</option>
+              <option value="70">70% Compact</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-gen" id="editBtn" onclick="editImage()" style="background: linear-gradient(135deg, #059669, #2563eb);">✨ Process & Convert Image</button>
+      </div>
+
+      <div class="card">
+        <label>Edited Image Output:</label>
+        <div class="output-box">
+          <div id="imgPlaceholder" style="color: var(--muted);"><div style="font-size:42px;">🖼️</div><p>Your edited image will appear here.</p></div>
+          <div class="loader" id="imgLoader">⏳ Processing image...</div>
+          <img id="resultImg" class="out-img">
+          <p id="imgDimsInfo" style="color:#6ee7b7; font-weight:bold; font-size:13px; margin:8px 0 0 0;"></p>
+          <a id="imgDownload" class="btn-dl">📥 Download Image</a>
+        </div>
+      </div>
+    </div>
+    <div id="ws_audio" class="studio-grid" style="display:none;">
+      <div class="card">
+        <label>1. Audio Source Mode:</label>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="atab_tts" onclick="switchOnlyAudio('tts')">🗣️ Text-to-Speech</button>
+          <button type="button" class="tab-btn" id="atab_clone" onclick="switchOnlyAudio('clone')">🧬 Voice Clone</button>
+          <button type="button" class="tab-btn" id="atab_conv" onclick="switchOnlyAudio('conv')">🎞️ Extract / Convert</button>
+        </div>
+        <div id="abox_tts">
+          <div class="field">
+            <select id="onlyVoiceSelect">
+              <option value="en-US-AndrewNeural">🇺🇸 Andrew — Male (English)</option>
+              <option value="en-US-AvaNeural">🇺🇸 Ava — Female (English)</option>
+              <option value="ar-EG-ShakirNeural">🇪🇬 Shakir — Male (Egyptian Arabic)</option>
+              <option value="ar-EG-SalmaNeural">🇪🇬 Salma — Female (Egyptian Arabic)</option>
+              <option value="ar-SA-HamedNeural">🇸🇦 Hamed — Male (Gulf Arabic)</option>
+            </select>
+          </div>
+          <div class="field"><textarea id="onlyTtsText" placeholder="Enter text to generate voiceover..."></textarea></div>
+        </div>
+        <div id="abox_clone" style="display:none;">
+          <div class="field"><label>Reference Voice Sample (5-15s):</label><input type="file" id="onlyRefVoice" accept="audio/*"></div>
+          <div class="field"><textarea id="onlyCloneText" placeholder="Write English text to clone..."></textarea></div>
+        </div>
+        <div id="abox_conv" style="display:none;">
+          <div class="field"><label>Upload Audio or Video (MP4/MOV) to Extract Audio:</label><input type="file" id="onlyConvFile" accept="audio/*,video/*"></div>
+        </div>
+        <div class="field">
+          <label>2. Export Audio Format:</label>
+          <select id="audioFmtSelect">
+            <option value="mp3">MP3 (Universal)</option>
+            <option value="wav">WAV (Studio Uncompressed)</option>
+            <option value="m4a">M4A / AAC (Apple / iOS)</option>
+            <option value="ogg">OGG (Web / Gaming)</option>
+            <option value="flac">FLAC (Lossless Hi-Fi)</option>
+          </select>
+        </div>
+        <button class="btn-gen" id="audioBtn" onclick="processOnlyAudio()" style="background: linear-gradient(135deg, #f59e0b, #ec4899);">🎧 Generate / Extract Audio</button>
+      </div>
+
+      <div class="card">
+        <label>Audio Output:</label>
+        <div class="output-box">
+          <div id="audPlaceholder" style="color: var(--muted);"><div style="font-size:42px;">🎵</div><p>Audio player and download link will appear here.</p></div>
+          <div class="loader" id="audLoader">⏳ Converting audio...</div>
+          <audio id="resultAudio" controls style="width:100%; display:none; margin-bottom:14px;"></audio>
+          <a id="audDownload" class="btn-dl">📥 Download Audio</a>
+        </div>
+      </div>
+    </div>
+
+    <section class="pricing-sec" id="pricing">
+      <div style="text-align:center;">
+        <h2 id="pr_title" style="margin:0 0 8px 0; font-size:28px;">Upgrade to AuraMotion Pro</h2>
+        <p id="pr_sub" style="margin:0; color:var(--muted);">Unlock AI 3D/Cartoon Character Motion, 5-minute long videos, and unlimited creative freedom.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="p-card">
+          <div>
+            <h3>Starter Free</h3>
+            <div class="price">$0 <span style="font-size:14px; color:var(--muted);">/ trial</span></div>
+            <ul class="p-list">
+              <li>✅ 2 Free Videos (up to 15s)</li>
+              <li>✅ Unlimited Image Crop & Format Convert</li>
+              <li>✅ Unlimited Audio Extraction & TTS</li>
+              <li>❌ No AI 3D / Cartoon Character Motion</li>
+            </ul>
+          </div>
+          <button class="btn-reset" onclick="window.scrollTo(0,0)">Current Free Tier</button>
+        </div>
+
+        <div class="p-card pro">
+          <div>
+            <span style="background:var(--accent); color:white; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:800;">MOST POPULAR</span>
+            <h3 style="margin-top:10px;">Creator Pro</h3>
+            <div class="price">$29 <span style="font-size:14px; color:var(--muted);">/ 50 credits</span></div>
+            <ul class="p-list">
+              <li>✅ 50 Full Video Generations</li>
+              <li>✅ AI 3D, Cartoon & Anime Character Motion</li>
+              <li>✅ Long Videos up to 5 Minutes (300s)</li>
+              <li>✅ Voice Cloning + Multi-Image Slideshows</li>
+            </ul>
+          </div>
+          <a class="gumroad-button" href="https://comet408.gumroad.com/l/yygjxo" data-gumroad-overlay-checkout="true">Buy Creator Pro — $29</a>
+        </div>
+
+        <div class="p-card">
+          <div>
+            <h3>Agency Unlimited</h3>
+            <div class="price">$79 <span style="font-size:14px; color:var(--muted);">/ unlimited</span></div>
+            <ul class="p-list">
+              <li>✅ Unlimited Video & AI Generations</li>
+              <li>✅ All 3D, Cartoon & Realistic Engines</li>
+              <li>✅ Priority Rendering & Commercial Rights</li>
+              <li>✅ Full Image & Audio Suite Included</li>
+            </ul>
+          </div>
+          <a class="gumroad-button" href="https://comet408.gumroad.com/l/xfsza" data-gumroad-overlay-checkout="true">Buy Agency Plan — $79</a>
+        </div>
+      </div>
+    </section>
+  </div>
+<script>
+let currentLang = 'en', audioMode = 'tts', onlyAudioMode = 'tts';
+let activeLicense = localStorage.getItem('am_license') || '';
+
+if (activeLicense) {
+  document.getElementById('licenseInput').value = activeLicense;
+  verifyLicense(true);
+}
+
+const i18n = {
+  en: {
+    btn: "العربية", nav_video: "🎬 Video Studio", nav_image: "🖼️ Image Editor", nav_audio: "🎙️ Voice & Audio", nav_plans: "💎 Pro Plans",
+    btn_act: "Activate", lbl_v1: "1. Select One or Multiple Images:", lbl_v2: "2. Animation & Effects Engine:",
+    lbl_dur: "3. Video Duration:", lbl_res: "4. Aspect Ratio:", lbl_aud: "5. Voiceover & Audio:",
+    genBtn: "🎬 Generate Video Now", pr_title: "Upgrade to AuraMotion Pro",
+    pr_sub: "Unlock AI 3D/Cartoon Character Motion, 5-minute long videos, and unlimited creative freedom."
+  },
+  ar: {
+    btn: "English", nav_video: "🎬 استوديو الفيديو", nav_image: "🖼️ محرر الصور", nav_audio: "🎙️ الصوتيات فقط", nav_plans: "💎 باقات الاشتراك",
+    btn_act: "تفعيل", lbl_v1: "1. اختر صورة واحدة أو عدة صور:", lbl_v2: "2. محرك التحريك والتأثيرات:",
+    lbl_dur: "3. مدة الفيديو:", lbl_res: "4. أبعاد الفيديو:", lbl_aud: "5. الصوت والتعليق:",
+    genBtn: "🎬 إنتاج الفيديو الآن", pr_title: "قم بالترقية إلى باقات المحترفين",
+    pr_sub: "افتح تحريك الشخصيات بالذكاء الاصطناعي (3D وكرتون) والفيديوهات الطويلة حتى 5 دقائق."
+  }
+};
+
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'ar' : 'en';
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  const t = i18n[currentLang];
+  for (const [k, v] of Object.entries(t)) {
+    const el = document.getElementById(k === 'btn' ? 'langBtn' : k);
+    if (el) el.innerText = v;
+  }
+}
+
+async function verifyLicense(silent = false) {
+  const key = document.getElementById('licenseInput').value.trim();
+  if (!key) return;
+  try {
+    const res = await fetch('/check-license', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ license_key: key })
+    });
+    const data = await res.json();
+    if (data.valid) {
+      activeLicense = key;
+      localStorage.setItem('am_license', key);
+      document.getElementById('planStatus').innerText = `⭐ Pro Active (${data.plan.toUpperCase()}) — Credits Left: ${data.credits}`;
+      document.getElementById('planStatus').style.color = '#10b981';
+      if (!silent) alert('Pro License Activated!');
+    } else if (!silent) { alert(data.error || 'Invalid Key'); }
+  } catch (e) {}
+}
+
+function toggleEngineOptions() {
+  const isAi = document.getElementById('engineSelect').value === 'ai_character';
+  document.getElementById('ai_opts').style.display = isAi ? 'block' : 'none';
+  document.getElementById('local_opts').style.display = isAi ? 'none' : 'block';
+}
+
+function switchWorkspace(ws) {
+  ['video', 'image', 'audio'].forEach(w => {
+    document.getElementById('ws_' + w).style.display = w === ws ? 'grid' : 'none';
+    document.getElementById('nav_' + w).classList.toggle('active', w === ws);
+  });
+}
+
+function switchAudioMode(mode) {
+  audioMode = mode;
+  ['tts', 'clone', 'file'].forEach(m => {
+    document.getElementById('tab_' + m).classList.toggle('active', m === mode);
+    document.getElementById('box_' + m).style.display = m === mode ? 'block' : 'none';
+  });
+}
+
+function switchOnlyAudio(mode) {
+  onlyAudioMode = mode;
+  ['tts', 'clone', 'conv'].forEach(m => {
+    document.getElementById('atab_' + m).classList.toggle('active', m === mode);
+    document.getElementById('abox_' + m).style.display = m === mode ? 'block' : 'none';
+  });
+}
+
+function previewSingle(inpId, prevId) {
+  const f = document.getElementById(inpId).files[0];
+  const img = document.getElementById(prevId);
+  if (f) { img.src = URL.createObjectURL(f); img.style.display = 'block'; }
+}
+
+function previewMultiImg() {
+  const files = document.getElementById('imageInput').files;
+  const img = document.getElementById('imgPreview');
+  const cnt = document.getElementById('multiCount');
+  if (files.length > 0) {
+    img.src = URL.createObjectURL(files[0]); img.style.display = 'block';
+    cnt.innerText = files.length > 1 ? `✅ ${files.length} images selected` : '';
+  }
+}
+
+function resetVideoForm() {
+  document.getElementById('imageInput').value = '';
+  document.getElementById('imgPreview').style.display = 'none';
+  document.getElementById('multiCount').innerText = '';
+  document.getElementById('ttsText').value = '';
+  document.getElementById('resultVideo').style.display = 'none';
+  document.getElementById('vidDownload').style.display = 'none';
+  document.getElementById('vidPlaceholder').style.display = 'block';
+}
+
+async function editImage() {
+  const f = document.getElementById('editImgInput').files[0];
+  if (!f) return alert("Please select an image first!");
+  const btn = document.getElementById('editBtn'), loader = document.getElementById('imgLoader'), ph = document.getElementById('imgPlaceholder'), outImg = document.getElementById('resultImg'), dl = document.getElementById('imgDownload'), dims = document.getElementById('imgDimsInfo');
+  btn.disabled = true; ph.style.display = 'none'; outImg.style.display = 'none'; dl.style.display = 'none'; dims.innerText = ''; loader.style.display = 'block';
+
+  const fd = new FormData();
+  fd.append('image', f);
+  fd.append('crop_mode', document.getElementById('cropSelect').value);
+  fd.append('custom_w', document.getElementById('customW').value);
+  fd.append('custom_h', document.getElementById('customH').value);
+  fd.append('out_fmt', document.getElementById('fmtSelect').value);
+  fd.append('quality', document.getElementById('qualSelect').value);
+
+  try {
+    const res = await fetch('/edit-image', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    outImg.src = data.image_url; outImg.style.display = 'block';
+    dims.innerText = `Dimensions: ${data.dimensions} | Format: ${data.filename.split('.').pop().toUpperCase()}`;
+    dl.href = data.image_url; dl.download = data.filename; dl.style.display = 'inline-block';
+  } catch (err) {
+    ph.style.display = 'block'; ph.innerHTML = `<p style="color:#f87171;">${err.message}</p>`;
+  } finally { btn.disabled = false; loader.style.display = 'none'; }
+}
+
+async function processOnlyAudio() {
+  const btn = document.getElementById('audioBtn'), loader = document.getElementById('audLoader'), ph = document.getElementById('audPlaceholder'), player = document.getElementById('resultAudio'), dl = document.getElementById('audDownload');
+  btn.disabled = true; ph.style.display = 'none'; player.style.display = 'none'; dl.style.display = 'none'; loader.style.display = 'block';
+
+  const fd = new FormData();
+  fd.append('audio_fmt', document.getElementById('audioFmtSelect').value);
+  if (onlyAudioMode === 'tts') {
+    fd.append('voice_id', document.getElementById('onlyVoiceSelect').value);
+    fd.append('tts_text', document.getElementById('onlyTtsText').value);
+  } else if (onlyAudioMode === 'clone') {
+    const ref = document.getElementById('onlyRefVoice').files[0];
+    if (ref) fd.append('ref_voice', ref);
+    fd.append('tts_text', document.getElementById('onlyCloneText').value);
+  } else if (onlyAudioMode === 'conv') {
+    const f = document.getElementById('onlyConvFile').files[0];
+    if (f) fd.append('audio', f);
+  }
+
+  try {
+    const res = await fetch('/generate-audio', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    player.src = data.audio_url; player.style.display = 'block';
+    dl.href = data.audio_url; dl.download = data.filename; dl.style.display = 'inline-block';
+  } catch (err) {
+    ph.style.display = 'block'; ph.innerHTML = `<p style="color:#f87171;">${err.message}</p>`;
+  } finally { btn.disabled = false; loader.style.display = 'none'; }
+}
+
+async function generateVideo() {
+  const files = document.getElementById('imageInput').files;
+  if (!files.length) return alert("Please select at least one image!");
+  const btn = document.getElementById('genBtn'), loader = document.getElementById('vidLoader'), ph = document.getElementById('vidPlaceholder'), video = document.getElementById('resultVideo'), dl = document.getElementById('vidDownload');
+  btn.disabled = true; ph.style.display = 'none'; video.style.display = 'none'; dl.style.display = 'none'; loader.style.display = 'block';
+
+  const fd = new FormData();
+  for (let i = 0; i < files.length; i++) fd.append('images', files[i]);
+  fd.append('license', activeLicense);
+  fd.append('engine_mode', document.getElementById('engineSelect').value);
+  fd.append('duration', document.getElementById('durSelect').value);
+  fd.append('resolution', document.getElementById('resSelect').value);
+  fd.append('motion_style', document.getElementById('motionSelect').value);
+  fd.append('fx_filter', document.getElementById('fxSelect').value);
+  fd.append('ai_style', document.getElementById('aiStyleSelect').value);
+  fd.append('ai_action', document.getElementById('aiActionSelect').value);
+  fd.append('ai_prompt', document.getElementById('aiPromptInput').value);
+
+  if (audioMode === 'tts') {
+    fd.append('voice_id', document.getElementById('voiceSelect').value);
+    fd.append('tts_text', document.getElementById('ttsText').value);
+  } else if (audioMode === 'clone') {
+    const ref = document.getElementById('refVoiceInput').files[0];
+    if (ref) fd.append('ref_voice', ref);
+    fd.append('tts_text', document.getElementById('cloneText').value);
+  } else if (audioMode === 'file') {
+    const aud = document.getElementById('audioInput').files[0];
+    if (aud) fd.append('audio', aud);
+  }
+
+    try {
+    const res = await fetch('/generate-video', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    if (data.is_pro) document.getElementById('planStatus').innerText = `⭐ Pro Active — Credits Left: ${data.remaining_credits}`;
+    video.src = data.video_url;
+    video.style.display = 'block';
+    dl.href = data.video_url;
+    dl.style.display = 'inline-block';
+  } catch (err) {
+    ph.style.display = 'block';
+    ph.innerHTML = `<p style="color:#f87171;">${err.message}</p>`;
+  } finally {
+    btn.disabled = false;
+    loader.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>
+

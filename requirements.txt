@@ -1,0 +1,4 @@
+imageio-ffmpeg
+edge-tts
+Pillow
+gradio_client
